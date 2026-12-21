@@ -1,0 +1,37 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Data, models and recordings (never commit captured footage or weights)
+data/
+datasets/
+models/
+recordings/
+*.pt
+*.onnx
+*.mp4
+*.mov
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
