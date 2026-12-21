@@ -6,13 +6,13 @@ precision and recall.
 **Out of scope:** recognition (Phase 2), tracking and calibration (Phase 3), game state, and
 backend endpoints for observations.
 
-Do not start until Phase 0 is approved.
+Phase 0 approved 2026-12-17. Work is on branch `phase-1/camera-capture`.
 
 ## 1.0 Decisions needed before starting
 
 - [ ] Confirm the camera for the prototype (an existing webcam or phone is fine; **no purchases
       without approval**). Record the model, resolution and mount height in `docs/hardware.md`.
-- [ ] Confirm the dataset storage location outside git (local `datasets/` is git-ignored).
+- [x] Dataset storage location outside git: `~/Documents/tcg-vision-data`.
 - [ ] Choose an annotation tool (candidates: CVAT self-hosted, Label Studio, Roboflow free tier).
       Hosted tools upload images, so confirm the user is fine with that or use a local tool.
 - [ ] Confirm the Ultralytics licence (AGPL-3.0) is acceptable for this project, or pick an
@@ -20,24 +20,29 @@ Do not start until Phase 0 is approved.
 
 ## 1.1 Camera capture (`vision/`)
 
-- [ ] Add `opencv-python` and `numpy` dependencies (pin them, and record why in the ADR log).
-- [ ] `OpenCVFrameSource` implementing `FrameSource`: device index, resolution, FPS, exposure
+- [x] Add `opencv-python` and `numpy` dependencies (ADR 0004).
+- [x] `OpenCVFrameSource` implementing `FrameSource`: device index, resolution, FPS, exposure
       settings from `VisionSettings`.
-- [ ] Monotonic frame timestamps and frame index. Detect dropped frames.
-- [ ] Report the *actual* negotiated resolution and FPS (cameras silently fall back).
-- [ ] `FileFrameSource` (video file or image folder) for repeatable tests without a camera.
-- [ ] CLI: `tcg-vision-engine cameras` (list devices), `tcg-vision-engine preview`.
-- [ ] Tests: `FileFrameSource` ordering and timestamps. Config validation.
+- [x] Monotonic frame timestamps and frame index. Estimate dropped frames from timing gaps.
+- [x] Report the *actual* negotiated resolution and FPS (cameras silently fall back).
+- [x] `FileFrameSource` (video file or image folder) for repeatable tests without a camera.
+- [x] CLI: `tcg-vision-engine cameras` (list devices), `tcg-vision-engine preview`.
+- [x] Retry failed reads during camera warm-up. A real macOS camera returned 0 frames before this fix.
+- [x] Confirm frames from a real camera. 2026-12-21, development Mac, camera index 0, 1920x1080@30
+      negotiated: 90 frames, 28.6 fps measured, ~2 dropped (estimated), 7.7 ms mean preprocessing
+      (resize only). Short smoke test, not a benchmark.
+- [x] Tests: `FileFrameSource` ordering and timestamps, negotiated settings, dropped frames.
 
 ## 1.2 Preprocessing
 
-- [ ] Optional resize to the model input size, keeping the scale factors to map boxes back.
-- [ ] Brightness normalisation (CLAHE on the L channel) behind a flag. Measure whether it helps.
-- [ ] Tests: round trip of box coordinates through resize and scale.
+- [x] Optional resize to the model input size, keeping the scale factors to map boxes back.
+- [x] Brightness normalisation (CLAHE on the L channel) behind a flag.
+- [ ] Measure whether CLAHE helps detection (needs the detector).
+- [x] Tests: round trip of box coordinates through resize and scale.
 
 ## 1.3 Dataset
 
-- [ ] Write `docs/dataset.md`: capture protocol, class definitions, split policy, licensing.
+- [x] Draft `docs/dataset.md`: capture protocol, class definitions, split policy, licensing.
 - [ ] Capture 20–50 distinct physical Yu-Gi-Oh! cards from your own collection
       (self-created imagery only).
 - [ ] Vary: position, rotation (0/90/180/270 and arbitrary), lighting (3+ conditions), sleeves
@@ -47,8 +52,8 @@ Do not start until Phase 0 is approved.
       corners are needed for perspective correction in Phase 2.
 - [ ] Split by **capture session**, not by frame, to avoid near-duplicate leakage. Hold out a
       fixed test set and never train on it.
-- [ ] Dataset manifest with a version, hash and per-image tags (lighting, sleeve, occlusion,
-      face state).
+- [x] `tcg-vision-engine capture` saves photos and a manifest with a version, hash and tags
+      (lighting, background, sleeve, occlusion, face state, card count).
 
 ## 1.4 Detection model
 
@@ -64,7 +69,8 @@ Do not start until Phase 0 is approved.
 
 ## 1.5 Visualisation
 
-- [ ] Preview window draws boxes, corners, confidence and FPS.
+- [x] Drawing helpers for boxes, corners, confidence and FPS. The preview shows FPS now.
+- [ ] Draw detections in the preview once a detector exists.
 - [ ] `--record-annotated` writes debug output to a git-ignored folder, off by default.
 
 ## 1.6 Evaluation

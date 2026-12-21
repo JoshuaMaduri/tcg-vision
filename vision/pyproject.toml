@@ -3,11 +3,13 @@ name = "tcg-vision-engine"
 version = "0.1.0"
 description = "TCG Vision local computer-vision engine (capture, detection, recognition, tracking)"
 requires-python = ">=3.12"
-# Heavy CV dependencies (opencv, ultralytics, numpy) are added in Phase 1, once the camera
-# pipeline is implemented and benchmarked. Phase 0 ships only typed contracts and interfaces.
+# The detector dependency (e.g. ultralytics) is not added until its licence is approved.
+# See docs/adr/0004-opencv-capture.md.
 dependencies = [
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
+  "numpy>=2.1,<3",
+  "opencv-python>=4.10,<6",
 ]
 
 [project.optional-dependencies]

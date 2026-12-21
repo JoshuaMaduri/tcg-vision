@@ -7,9 +7,9 @@ observations into a live digital game that players, spectators and OBS overlays 
 The first supported game is **Yu-Gi-Oh!**. The architecture is game-agnostic so other TCGs can
 be added later.
 
-> **Status: Phase 0 (project foundation).** Services start, pass health checks and are covered
-> by lint, type checks, tests and CI. No detection, recognition or game logic exists yet. See
-> [docs/phase-1-checklist.md](docs/phase-1-checklist.md) for what comes next.
+> **Status: Phase 1 in progress.** Phase 0 (foundation) is complete. Camera capture, file replay
+> and preprocessing exist; the card detector waits on a licence decision. Progress is tracked in
+> [docs/phase-1-checklist.md](docs/phase-1-checklist.md).
 
 ## Repository layout
 
@@ -57,6 +57,21 @@ cd backend && .venv/bin/uvicorn app.main:app --reload
 cd frontend && npm run dev
 cd vision && .venv/bin/tcg-vision-engine info
 ```
+
+### Vision engine commands
+
+```bash
+cd vision
+.venv/bin/tcg-vision-engine cameras                       # list cameras (macOS asks for camera permission)
+.venv/bin/tcg-vision-engine preview 0                     # live preview from camera 0, press q to quit
+.venv/bin/tcg-vision-engine preview path/to/clip.mp4      # replay a recording or an image folder
+.venv/bin/tcg-vision-engine preview 0 --headless --max-frames 300   # measure capture FPS, no window
+```
+
+`tcg-vision-engine capture` takes tagged dataset photos; see [docs/dataset.md](docs/dataset.md).
+
+The preview reports the resolution and frame rate the camera actually delivers, which is often
+not what was requested. No card detector is wired in yet.
 
 ## Health checks
 
